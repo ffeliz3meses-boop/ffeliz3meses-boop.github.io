@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feliz 3 meses ❤️</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:120vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#ffe6f0,#ffd1e1);
+      font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      color:#222;
+      overflow-x:hidden;
+    }
+
+    .card{
+      background:#fff;
+      max-width:700px;
+      width:92%;
+      padding:26px;
+      border-radius:22px;
+      box-shadow:0 15px 35px rgba(0,0,0,.15);
+      position:relative;
+      text-align:center;
+    }
+
+    h1{
+      color:#ff3b6f;
+      margin-bottom:8px;
+    }
+
+    .photo{
+      width:100%;
+      max-height:320px;
+      object-fit:cover;
+      border-radius:18px;
+      margin-bottom:15px;
+      box-shadow:0 10px 25px rgba(0,0,0,.15);
+    }
+
+    .date{
+      color:#777;
+      margin-bottom:18px;
+    }
+
+    .message{
+      white-space:pre-wrap;
+      font-size:18px;
+      line-height:1.55;
+      min-height:160px;
+    }
+
+    #thanks{
+      opacity:0;
+      margin-top:12px;
+      font-size:16px;
+      color:#ff3b6f;
+      transition:opacity 1.5s;
+    }
+
+    button{
+      margin-top:14px;
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      background:#ff3b6f;
+      color:#fff;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .music-btn{
+      background:#ff7aa2;
+    }
+
+    .badge{
+      position:absolute;
+      top:-14px;
+      right:-14px;
+      background:#ff3b6f;
+      color:white;
+      font-weight:700;
+      padding:14px 16px;
+      border-radius:50%;
+      box-shadow:0 8px 20px rgba(0,0,0,.25);
+      animation:pulse 1.6s infinite;
+    }
+
+    @keyframes pulse{
+      0%{transform:scale(1)}
+      50%{transform:scale(1.1)}
+      100%{transform:scale(1)}
+    }
+
+    .heart{
+      position:absolute;
+      color:#ff3b6f;
+      animation:float 6s linear forwards;
+      pointer-events:none;
+    }
+
+    @keyframes float{
+      from{transform:translateY(0);opacity:1}
+      to{transform:translateY(-120vh);opacity:0}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="badge">3M</div>
+
+    <img src="nosotros.jpeg" class="photo" alt="Nuestro recuerdo">
+
+    <h1>Feliz 3 meses, Paulina ❤️</h1>
+    <div class="date">Tres meses desde que elegimos estar juntos</div>
+
+    <div class="message" id="msg"></div>
+    <div id="thanks">Gracias por volver a leerlo ❤️</div>
+
+    <button id="show">Leer lo que siento 💖</button>
+    <button id="musicBtn" class="music-btn">🎶 Activar música</button>
+  </div>
+
+  <audio id="music" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const text = `Hoy cumplimos 3 meses juntos.
+Tres meses que se sienten como el inicio de algo enorme.
+
+Miro esta foto y confirmo lo que ya sabía:
+contigo todo se siente hogar,
+todo se siente real,
+todo se siente correcto.
+
+Gracias por quedarte, por cuidar lo nuestro
+y por caminar conmigo sin soltarme la mano.
+
+Esto no es solo amor,
+es una promesa silenciosa de seguir eligiéndonos.
+
+Te amo, Paulina. ❤️`;
+
+    const msg = document.getElementById("msg");
+    const btn = document.getElementById("show");
+    const music = document.getElementById("music");
+    const musicBtn = document.getElementById("musicBtn");
+    const thanks = document.getElementById("thanks");
+
+    let fadeInterval;
+    let lastScrollY = window.scrollY;
+    let canRestartMusic = false;
+    let alreadyRestarted = false;
+
+    function fadeInMusic(targetVolume = 0.25, duration = 3000){
+      clearInterval(fadeInterval);
+      music.volume = 0;
+      music.play();
+
+      const step = targetVolume / (duration / 100);
+      fadeInterval = setInterval(() => {
+        if (music.volume < targetVolume){
+          music.volume = Math.min(music.volume + step, targetVolume);
+        } else {
+          clearInterval(fadeInterval);
+        }
+      }, 100);
+    }
+
+    function fadeOutMusic(duration = 3000){
+      clearInterval(fadeInterval);
+      const step = music.volume / (duration / 100);
+
+      fadeInterval = setInterval(() => {
+        if (music.volume > 0){
+          music.volume = Math.max(music.volume - step, 0);
+        } else {
+          music.pause();
+          clearInterval(fadeInterval);
+          canRestartMusic = true;
+          musicBtn.textContent = "🎶 Activar música";
+        }
+      }, 100);
+    }
+
+    btn.onclick = () => {
+      msg.textContent = "";
+      thanks.style.opacity = 0;
+
+      fadeInMusic();
+      musicBtn.textContent = "⏸ Pausar música";
+
+      canRestartMusic = false;
+      alreadyRestarted = false;
+
+      let i = 0;
+      const typing = setInterval(() => {
+        msg.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length){
+          clearInterval(typing);
+          setTimeout(() => fadeOutMusic(), 1500);
+        }
+      }, 35);
+    };
+
+    musicBtn.onclick = () => {
+      if (music.paused){
+        fadeInMusic();
+        musicBtn.textContent = "⏸ Pausar música";
+      } else {
+        fadeOutMusic();
+      }
+    };
+
+    window.addEventListener("scroll", () => {
+      const currentScroll = window.scrollY;
+
+      if (currentScroll < lastScrollY && canRestartMusic && !alreadyRestarted){
+        fadeInMusic();
+        musicBtn.textContent = "⏸ Pausar música";
+        alreadyRestarted = true;
+        canRestartMusic = false;
+
+        thanks.style.opacity = 1;
+        setTimeout(() => {
+          thanks.style.opacity = 0;
+        }, 4000);
+      }
+
+      lastScrollY = currentScroll;
+    });
+
+    function createHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = "❤";
+      h.style.left = Math.random()*100 + "%";
+      h.style.bottom = "-20px";
+      h.style.fontSize = (22 + Math.random()*28) + "px";
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),6000);
+    }
+
+    setInterval(createHeart,600);
+  </script>
+</body>
+</html>
